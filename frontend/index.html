@@ -352,6 +352,7 @@
       button {
         width: 100%;
       }
+
     }
   </style>
 </head>
@@ -370,6 +371,22 @@
             <div class="input-shell">
               <span>👤</span>
               <input id="name" type="text" placeholder="VD: Kim Ngan">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="studentId">MSSV</label>
+            <div class="input-shell">
+              <span>#</span>
+              <input id="studentId" type="text" placeholder="VD: 2251220164">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="studentClass">Lop</label>
+            <div class="input-shell">
+              <span>🏫</span>
+              <input id="studentClass" type="text" placeholder="VD: 22CT4">
             </div>
           </div>
 
@@ -403,6 +420,14 @@
               <span class="success-label">Email</span>
               <span id="successEmail" class="success-value"></span>
             </div>
+            <div class="success-item">
+              <span class="success-label">MSSV</span>
+              <span id="successStudentId" class="success-value"></span>
+            </div>
+            <div class="success-item">
+              <span class="success-label">Lop</span>
+              <span id="successClass" class="success-value"></span>
+            </div>
           </div>
 
           <button id="resetBtn" type="button" class="secondary-btn">Add user khac</button>
@@ -424,12 +449,15 @@
   </main>
 
   <script>
-    const API = "http://localhost:5050/users";
+    const API_BASE = "http://localhost:5050";
+    const API = `${API_BASE}/users`;
     const REQUEST_TIMEOUT_MS = 5000;
 
     const list = document.getElementById("list");
     const count = document.getElementById("count");
     const nameInput = document.getElementById("name");
+    const studentIdInput = document.getElementById("studentId");
+    const studentClassInput = document.getElementById("studentClass");
     const emailInput = document.getElementById("email");
     const submitBtn = document.getElementById("submitBtn");
     const resetBtn = document.getElementById("resetBtn");
@@ -438,6 +466,8 @@
     const successPanel = document.getElementById("successPanel");
     const successName = document.getElementById("successName");
     const successEmail = document.getElementById("successEmail");
+    const successStudentId = document.getElementById("successStudentId");
+    const successClass = document.getElementById("successClass");
 
     let users = [];
     let latestUserId = null;
@@ -498,10 +528,12 @@
 
     async function addUser() {
       const name = nameInput.value.trim();
+      const studentId = studentIdInput.value.trim();
+      const studentClass = studentClassInput.value.trim();
       const email = emailInput.value.trim();
 
-      if (!name || !email) {
-        setMessage("Vui long nhap day du ten va email.", "error");
+      if (!name || !studentId || !studentClass || !email) {
+        setMessage("Vui long nhap day du ten, MSSV, lop va email.", "error");
         return;
       }
 
@@ -527,11 +559,15 @@
 
         successName.textContent = user.name;
         successEmail.textContent = user.email;
+        successStudentId.textContent = studentId;
+        successClass.textContent = studentClass;
         formPanel.style.display = "none";
         successPanel.style.display = "grid";
         setMessage("Add user thanh cong.", "success");
 
         nameInput.value = "";
+        studentIdInput.value = "";
+        studentClassInput.value = "";
         emailInput.value = "";
       } catch (error) {
         console.error(error);
