@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DevOps User App</title>
+  <style>
+    :root {
+      --bg-1: #fff7ed;
+      --bg-2: #eef8ff;
+      --card: rgba(255, 255, 255, 0.92);
+      --text: #14243a;
+      --muted: #62748a;
+      --accent-1: #ff7a18;
+      --accent-2: #ff4d6d;
+      --accent-3: #2563eb;
+      --ok: #0f9f6e;
+      --danger: #c62828;
+      --shadow: 0 24px 60px rgba(20, 36, 58, 0.14);
+      --border: rgba(20, 36, 58, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(255, 122, 24, 0.26), transparent 24%),
+        radial-gradient(circle at top right, rgba(37, 99, 235, 0.18), transparent 24%),
+        linear-gradient(135deg, var(--bg-1), var(--bg-2));
+    }
+
+    .page {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 36px 0;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      overflow: hidden;
+    }
+
+    .hero {
+      padding: 30px;
+      position: relative;
+      display: flex;
+      align-items: stretch;
+    }
+
+    .hero::after,
+    .sidebar::after {
+      content: "";
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 122, 24, 0.14), transparent 68%);
+      left: -80px;
+      bottom: -100px;
+      pointer-events: none;
+    }
+
+    .panel {
+      background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,255,255,0.88));
+      border: 1px solid rgba(20, 36, 58, 0.08);
+      border-radius: 28px;
+      padding: 28px;
+      width: 100%;
+    }
+
+    .panel h2 {
+      margin: 0 0 8px;
+      font-size: 24px;
+    }
+
+    .panel p {
+      margin: 0 0 20px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .input-shell {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 58px;
+      padding: 0 16px;
+      border-radius: 18px;
+      border: 1px solid rgba(20, 36, 58, 0.1);
+      background: #fff;
+      box-shadow: 0 10px 24px rgba(20, 36, 58, 0.05);
+    }
+
+    .input-shell:focus-within {
+      border-color: rgba(255, 122, 24, 0.48);
+      box-shadow: 0 18px 30px rgba(255, 122, 24, 0.16);
+    }
+
+    .input-shell span {
+      font-size: 18px;
+    }
+
+    input {
+      width: 100%;
+      border: 0;
+      outline: 0;
+      font-size: 16px;
+      background: transparent;
+      color: var(--text);
+    }
+
+    input::placeholder {
+      color: #93a0b3;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 22px;
+      flex-wrap: wrap;
+    }
+
+    .helper {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      min-height: 56px;
+      padding: 0 22px;
+      border-radius: 18px;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      box-shadow: 0 18px 34px rgba(255, 77, 109, 0.28);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+    }
+
+    button:disabled {
+      opacity: 0.7;
+      cursor: wait;
+    }
+
+    .secondary-btn {
+      background: rgba(20, 36, 58, 0.08);
+      color: var(--text);
+      box-shadow: none;
+    }
+
+    .message {
+      display: none;
+      margin-bottom: 18px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      font-weight: 700;
+    }
+
+    .message.success {
+      display: block;
+      color: #0a7b56;
+      background: rgba(15, 159, 110, 0.12);
+      border: 1px solid rgba(15, 159, 110, 0.18);
+    }
+
+    .message.error {
+      display: block;
+      color: var(--danger);
+      background: rgba(198, 40, 40, 0.1);
+      border: 1px solid rgba(198, 40, 40, 0.16);
+    }
+
+    .success-panel {
+      display: none;
+      gap: 18px;
+    }
+
+    .success-badge {
+      display: inline-flex;
+      width: fit-content;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 999px;
+      color: var(--ok);
+      background: rgba(15, 159, 110, 0.12);
+      font-weight: 800;
+    }
+
+    .success-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .success-item {
+      padding: 18px;
+      border-radius: 22px;
+      border: 1px solid rgba(20, 36, 58, 0.08);
+      background: rgba(255, 255, 255, 0.86);
+    }
+
+    .success-label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .success-value {
+      font-size: 18px;
+      font-weight: 800;
+      word-break: break-word;
+    }
+
+    .sidebar {
+      padding: 28px;
+      position: relative;
+    }
+
+    .sidebar-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .sidebar h3 {
+      margin: 0 0 8px;
+      font-size: 24px;
+    }
+
+    .sidebar p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .count {
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: rgba(255, 122, 24, 0.12);
+      color: #b94f12;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .user-card {
+      padding: 18px;
+      border-radius: 22px;
+      border: 1px solid rgba(20, 36, 58, 0.08);
+      background: rgba(255, 255, 255, 0.82);
+      box-shadow: 0 12px 24px rgba(20, 36, 58, 0.05);
+    }
+
+    .user-card.new {
+      border-color: rgba(15, 159, 110, 0.24);
+      background: linear-gradient(135deg, rgba(15, 159, 110, 0.14), rgba(255,255,255,0.94));
+    }
+
+    .user-name {
+      margin-bottom: 8px;
+      font-weight: 800;
+      font-size: 18px;
+    }
+
+    .user-email {
+      margin-bottom: 12px;
+      color: var(--muted);
+      word-break: break-word;
+    }
+
+    .tag {
+      display: inline-flex;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(20, 36, 58, 0.06);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .empty {
+      padding: 24px;
+      border-radius: 22px;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed rgba(20, 36, 58, 0.16);
+      background: rgba(255, 255, 255, 0.76);
+    }
+
+    @media (max-width: 920px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .page {
+        width: min(100% - 20px, 1120px);
+        padding: 20px 0;
+      }
+
+      .hero,
+      .sidebar,
+      .panel {
+        padding: 20px;
+        border-radius: 24px;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="layout">
+      <div class="card hero">
+        <div id="message" class="message"></div>
+
+        <section id="formPanel" class="panel">
+          <h2>Add New User</h2>
+          <p>Nhap thong tin ben duoi. Nut add se goi API backend tai <code>http://localhost:5050/users</code>.</p>
+
+          <div class="field">
+            <label for="name">Ten user</label>
+            <div class="input-shell">
+              <span>👤</span>
+              <input id="name" type="text" placeholder="VD: Kim Ngan">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="email">Email</label>
+            <div class="input-shell">
+              <span>✉</span>
+              <input id="email" type="email" placeholder="VD: kimngan@gmail.com">
+            </div>
+          </div>
+
+          <div class="actions">
+            <div class="helper">Trang thai hien tai: san sang them user moi.</div>
+            <button id="submitBtn" type="button">Add User</button>
+          </div>
+        </section>
+
+        <section id="successPanel" class="panel success-panel">
+          <div class="success-badge">✓ Add vao thanh cong</div>
+          <div>
+            <h2>Thong tin user moi da duoc luu</h2>
+            <p>User vua add se duoc hien trong danh sach ben phai va danh dau la moi nhat.</p>
+          </div>
+
+          <div class="success-grid">
+            <div class="success-item">
+              <span class="success-label">Name</span>
+              <span id="successName" class="success-value"></span>
+            </div>
+            <div class="success-item">
+              <span class="success-label">Email</span>
+              <span id="successEmail" class="success-value"></span>
+            </div>
+          </div>
+
+          <button id="resetBtn" type="button" class="secondary-btn">Add user khac</button>
+        </section>
+      </div>
+
+      <aside class="card sidebar">
+        <div class="sidebar-head">
+          <div>
+            <h3>Danh sach user</h3>
+            <p>User moi nhat duoc dua len dau danh sach de ban kiem tra ngay sau khi add.</p>
+          </div>
+          <div id="count" class="count">0 users</div>
+        </div>
+
+        <div id="list" class="list"></div>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    const API = "http://localhost:5050/users";
+    const REQUEST_TIMEOUT_MS = 5000;
+
+    const list = document.getElementById("list");
+    const count = document.getElementById("count");
+    const nameInput = document.getElementById("name");
+    const emailInput = document.getElementById("email");
+    const submitBtn = document.getElementById("submitBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const message = document.getElementById("message");
+    const formPanel = document.getElementById("formPanel");
+    const successPanel = document.getElementById("successPanel");
+    const successName = document.getElementById("successName");
+    const successEmail = document.getElementById("successEmail");
+
+    let users = [];
+    let latestUserId = null;
+
+    function setMessage(text, type) {
+      message.className = "message " + type;
+      message.textContent = text;
+    }
+
+    function clearMessage() {
+      message.className = "message";
+      message.textContent = "";
+    }
+
+    function renderUsers() {
+      count.textContent = users.length + " user" + (users.length === 1 ? "" : "s");
+
+      if (!users.length) {
+        list.innerHTML = '<div class="empty">Chua co user nao trong he thong.</div>';
+        return;
+      }
+
+      list.innerHTML = users.map((user) => `
+        <article class="user-card ${latestUserId === user.id ? "new" : ""}">
+          <div class="user-name">${user.name}</div>
+          <div class="user-email">${user.email}</div>
+          <div class="tag">${latestUserId === user.id ? "Vua add thanh cong" : "Da luu"}</div>
+        </article>
+      `).join("");
+    }
+
+    async function fetchWithTimeout(url, options = {}) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function loadUsers() {
+      try {
+        const response = await fetchWithTimeout(API);
+        if (!response.ok) {
+          throw new Error("Khong the tai danh sach user");
+        }
+
+        users = await response.json();
+        renderUsers();
+      } catch (error) {
+        console.error(error);
+        setMessage("Khong tai duoc danh sach user. Kiem tra backend dang chay o cổng 5050 va database.", "error");
+        renderUsers();
+      }
+    }
+
+    async function addUser() {
+      const name = nameInput.value.trim();
+      const email = emailInput.value.trim();
+
+      if (!name || !email) {
+        setMessage("Vui long nhap day du ten va email.", "error");
+        return;
+      }
+
+      clearMessage();
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Dang luu...";
+
+      try {
+        const response = await fetchWithTimeout(API, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email })
+        });
+
+        if (!response.ok) {
+          throw new Error("Them user that bai");
+        }
+
+        const user = await response.json();
+        latestUserId = user.id;
+        users = [user, ...users];
+        renderUsers();
+
+        successName.textContent = user.name;
+        successEmail.textContent = user.email;
+        formPanel.style.display = "none";
+        successPanel.style.display = "grid";
+        setMessage("Add user thanh cong.", "success");
+
+        nameInput.value = "";
+        emailInput.value = "";
+      } catch (error) {
+        console.error(error);
+        setMessage("Khong add duoc user. Kiem tra backend dang chay o http://localhost:5050.", "error");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Add User";
+      }
+    }
+
+    submitBtn.addEventListener("click", addUser);
+    resetBtn.addEventListener("click", () => {
+      successPanel.style.display = "none";
+      formPanel.style.display = "block";
+      clearMessage();
+      nameInput.focus();
+    });
+
+    loadUsers();
+  </script>
+</body>
+</html>
